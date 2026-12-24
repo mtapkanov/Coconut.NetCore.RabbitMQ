@@ -67,7 +67,7 @@ Shutdown order in `StopAsync`: `BasicCancel` all consumers -> cancel the stoppin
 
 ### Events and metrics
 
-`RabbitMqEventBus` invokes all `IRabbitMqEventHandler`s sequentially on the consumer path after ack/nack, swallowing and logging handler exceptions. Events are immutable snapshots (queue, exchange, routing key, delivery tag, redelivered, `Data` from `ConsumeContext.Data`); they intentionally do not carry `BasicDeliverEventArgs`. Metrics package: `AddRabbitMqMetrics()` -> `app_rmq_messages_count_total{action="{exchange}.{routingKey}", result="success|failure"}`. `AddMetricsAppName` sets a global `app` static label and must run before any metric is created. The library does not expose `/metrics`.
+`RabbitMqEventBus` invokes all `IRabbitMqEventHandler`s sequentially on the consumer path after ack/nack, swallowing and logging handler exceptions. Events are immutable snapshots (queue, exchange, routing key, delivery tag, redelivered, `Data` from `ConsumeContext.Data`); they intentionally do not carry `BasicDeliverEventArgs`. Metrics package: `AddRabbitMqMetrics()` -> `app_rmq_messages_count_total{queue, exchange, result="success|failure"}` (routing key is intentionally not a label: unbounded cardinality); the metric is the package's only output, it has no public metric helpers. `AddMetricsAppName` sets a global `app` static label and must run before any metric is created. The library does not expose `/metrics`.
 
 ### Logging
 

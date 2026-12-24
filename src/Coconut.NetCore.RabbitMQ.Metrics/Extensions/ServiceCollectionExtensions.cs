@@ -12,7 +12,7 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>
     ///     Count acknowledged and rejected messages in <c>app_rmq_messages_count_total</c>,
-    ///     labeled by <c>{exchange}.{routingKey}</c> and result.
+    ///     labeled by <c>queue</c>, <c>exchange</c> and <c>result</c> (<c>success</c>/<c>failure</c>).
     ///     Exposing the <c>/metrics</c> endpoint is up to the application (e.g. prometheus-net.AspNetCore).
     /// </summary>
     public static IServiceCollection AddRabbitMqMetrics(this IServiceCollection services)

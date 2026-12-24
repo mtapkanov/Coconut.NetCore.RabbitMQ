@@ -78,12 +78,12 @@ internal sealed class QueueConsumer<TMessage>(
         bool failed;
         bool? requeueOverride = null;
         Exception? error = null;
-        Dictionary<string, object?>? data = null;
+        ConsumeContext<TMessage>? context = null;
 
         try
         {
             var message = deserializer.Deserialize(delivery.Body.Span);
-            var context = new ConsumeContext<TMessage>(message, settings.Name, delivery);
+            context = new ConsumeContext<TMessage>(message, settings.Name, delivery);
 
             // The scope must outlive ConsumeAsync: scoped dependencies are disposed together with it.
             var scope = services.CreateAsyncScope();
@@ -94,7 +94,6 @@ internal sealed class QueueConsumer<TMessage>(
 
             failed = context.Failed;
             requeueOverride = context.Requeue;
-            data = context.Data;
         }
         catch (OperationCanceledException exception) when (stoppingToken.IsCancellationRequested)
         {
@@ -109,7 +108,8 @@ internal sealed class QueueConsumer<TMessage>(
             error = exception;
         }
 
-        IReadOnlyDictionary<string, object?> eventData = data is { Count: > 0 } ? data : ReadOnlyDictionary<string, object?>.Empty;
+        // Taken from the context even when the consumer threw: data attached before a failure is what diagnostics need most.
+        IReadOnlyDictionary<string, object?> eventData = context?.Data is { Count: > 0 } data ? data : ReadOnlyDictionary<string, object?>.Empty;
 
         if (!failed)
         {

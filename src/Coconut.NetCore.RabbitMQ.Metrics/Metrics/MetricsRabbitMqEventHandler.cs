@@ -9,11 +9,11 @@ internal sealed class MetricsRabbitMqEventHandler(NumberOfProcessedRabbitMqMetri
     {
         switch (@event)
         {
-            case MessageAcknowledgedEvent { Exchange: var exchange, RoutingKey: var routingKey }:
-                metrics.IncrementAcknowledged(exchange, routingKey);
+            case MessageAcknowledgedEvent { Queue: var queue, Exchange: var exchange }:
+                metrics.IncrementAcknowledged(queue, exchange);
                 break;
-            case MessageRejectedEvent { Exchange: var exchange, RoutingKey: var routingKey }:
-                metrics.IncrementRejected(exchange, routingKey);
+            case MessageRejectedEvent { Queue: var queue, Exchange: var exchange }:
+                metrics.IncrementRejected(queue, exchange);
                 break;
         }
 
