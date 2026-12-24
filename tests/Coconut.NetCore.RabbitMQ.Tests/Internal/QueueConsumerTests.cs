@@ -168,6 +168,18 @@ public sealed class QueueConsumerTests
     }
 
     [Fact]
+    public async Task ConsumerException_KeepsDataAttachedBeforeTheThrow()
+    {
+        var harness = Create(Outcome.Throws);
+
+        await harness.DeliverAsync();
+
+        var @event = Assert.IsType<MessageRejectedEvent>(Assert.Single(harness.Events.Events));
+        Assert.IsType<InvalidOperationException>(@event.Exception);
+        Assert.Equal("hello", @event.Data["seen"]);
+    }
+
+    [Fact]
     public async Task DeserializationFailure_IsRejectedWithException()
     {
         var harness = Create(Outcome.Success, requeueOnFailure: false);
